@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Classic Legends Dashboard</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;background:#f0f0f0;color:#1a1a1a;font-size:13px}
+.page{padding:16px}
+.top-bar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;flex-wrap:wrap;gap:10px}
+h1{font-size:17px;font-weight:600;color:#111}
+.sub{font-size:11px;color:#888;margin-top:2px}
+.filters{display:flex;flex-direction:column;gap:7px;align-items:flex-end}
+.filter-row{display:flex;gap:4px;align-items:center}
+.filter-row label{font-size:11px;color:#888;margin-right:4px;font-weight:500;min-width:38px;text-align:right}
+.ftab{font-size:11px;padding:4px 13px;border-radius:6px;border:1px solid #ddd;cursor:pointer;background:#fff;color:#555;font-family:inherit;transition:all .15s}
+.ftab:hover{border-color:#aaa;color:#222}
+.ftab.active{background:#1a3a5c;color:#fff;border-color:#1a3a5c}
+.ftab.mtab.active{background:#2e6e3e;border-color:#2e6e3e}
+.kpi-row{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.kpi{background:#fff;border-radius:10px;padding:12px 14px;border:1px solid #e0e0e0;transition:box-shadow .15s}
+.kpi:hover{box-shadow:0 2px 8px rgba(0,0,0,.09)}
+.kpi .lbl{font-size:10px;color:#999;margin-bottom:3px;font-weight:500;text-transform:uppercase;letter-spacing:.4px}
+.kpi .val{font-size:22px;font-weight:600;color:#111}
+.kpi .note{font-size:10px;color:#aaa;margin-top:2px}
+.tw{overflow-x:auto;background:#fff;border-radius:10px;border:1px solid #e0e0e0}
+table{width:100%;border-collapse:collapse;font-size:11.5px}
+th{background:#1a3a5c;color:#fff;font-weight:500;padding:6px 9px;text-align:center;white-space:nowrap;font-size:10.5px;border-right:1px solid #2a4a6c;position:sticky;top:0;z-index:10}
+th.lth{text-align:left}
+th.dk{background:#0f2740}
+td{padding:4px 9px;border-bottom:1px solid #f0f0f0;border-right:1px solid #f2f2f2;white-space:nowrap;text-align:right}
+td.lc{text-align:left;padding-left:12px;min-width:210px;color:#333}
+td.lc.b{font-weight:600;color:#111}
+td.lc.ind{padding-left:22px;color:#444}
+tr:hover td{background:#fafaf8}
+tr.sh td{background:#1a3a5c;color:#fff;font-weight:600;font-size:10.5px;padding:5px 10px;text-align:left;letter-spacing:.5px;text-transform:uppercase}
+tr.blk td{height:5px;background:#ebebeb;border:none}
+tr.brow td{font-weight:600;background:#f3f6fb}
+tr.gt td{background:#dbe9f4!important;font-weight:700;color:#0f2740;border-top:2px solid #b8d0e8}
+tr.gr td{background:#e8f4ea!important;font-weight:700;color:#1a5c2a;border-top:2px solid #c0e0c8}
+td.sep{background:#0f2740!important;width:4px;padding:0;border:none}
+td.mf{border-left:2px solid #b8c8d8}
+th.mf{border-left:2px solid #3a5a7c}
+</style>
+</head>
+<body>
+<div class="page">
+<div class="top-bar">
+  <div>
+    <h1>&#x1F3CD; Classic Legends — Lead &amp; Retail Dashboard</h1>
+    <div class="sub">Jawa &middot; Yezdi &middot; BSA &nbsp;&middot;&nbsp; Feb&#39;26 – May&#39;26 &nbsp;&middot;&nbsp; Triggers = unique mobile &nbsp;&middot;&nbsp; Generation = Trigger + Dup + DNF + Others</div>
+  </div>
+  <div class="filters">
+    <div class="filter-row">
+      <label>View:</label>
+      <button class="ftab active" onclick="setFC('Total')">Total</button>
+      <button class="ftab" onclick="setFC('Top 40 Cities')">Top 40 Cities</button>
+      <button class="ftab" onclick="setFC('Next 40 Cities')">Next 40 Cities</button>
+      <button class="ftab" onclick="setFC('ROI')">ROI</button>
+    </div>
+    <div class="filter-row">
+      <label>Month:</label>
+      <button class="ftab mtab active" onclick="setMonth('All')">All</button>
+      <button class="ftab mtab" onclick="setMonth(&quot;Feb'26&quot;)">Feb '26</button>
+      <button class="ftab mtab" onclick="setMonth(&quot;Mar'26&quot;)">Mar '26</button>
+      <button class="ftab mtab" onclick="setMonth(&quot;Apr'26&quot;)">Apr '26</button>
+      <button class="ftab mtab" onclick="setMonth(&quot;May'26&quot;)">May '26</button>
+    </div>
+  </div>
+</div>
+
+<div class="kpi-row" id="kpi-row"></div>
+
+<div class="tw">
+  <table>
+    <thead id="thead"></thead>
+    <tbody id="tbody"></tbody>
+  </table>
+</div>
+</div>
+
+<script>
+const ROWS = [{"type": "section_header", "title": "Generation"}, {"type": "data", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 17636, "Mar'26": 12849, "Apr'26": 13621, "May'26": 9637, "Total": 53743}, "Top 40 Cities": {"Feb'26": 6960, "Mar'26": 4310, "Apr'26": 4555, "May'26": 1769, "Total": 17594}, "Next 40 Cities": {"Feb'26": 1754, "Mar'26": 1150, "Apr'26": 1505, "May'26": 796, "Total": 5205}, "ROI": {"Feb'26": 8922, "Mar'26": 7389, "Apr'26": 8143, "May'26": 7416, "Total": 31870}}}, {"type": "data", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 6406, "Mar'26": 6436, "Apr'26": 5099, "May'26": 4495, "Total": 22436}, "Top 40 Cities": {"Feb'26": 1741, "Mar'26": 1712, "Apr'26": 1643, "May'26": 851, "Total": 5947}, "Next 40 Cities": {"Feb'26": 635, "Mar'26": 654, "Apr'26": 515, "May'26": 271, "Total": 2075}, "ROI": {"Feb'26": 4030, "Mar'26": 4070, "Apr'26": 3185, "May'26": 3516, "Total": 14801}}}, {"type": "data", "label": "Total Organic", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 24042, "Mar'26": 19285, "Apr'26": 18720, "May'26": 14132, "Total": 76179}, "Top 40 Cities": {"Feb'26": 8701, "Mar'26": 6022, "Apr'26": 6198, "May'26": 2620, "Total": 23541}, "Next 40 Cities": {"Feb'26": 2389, "Mar'26": 1804, "Apr'26": 2020, "May'26": 1067, "Total": 7280}, "ROI": {"Feb'26": 12952, "Mar'26": 11459, "Apr'26": 11328, "May'26": 10932, "Total": 46671}}}, {"type": "data", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 5142, "Mar'26": 5593, "Apr'26": 9956, "May'26": 8895, "Total": 29586}, "Top 40 Cities": {"Feb'26": 1334, "Mar'26": 1088, "Apr'26": 2163, "May'26": 844, "Total": 5429}, "Next 40 Cities": {"Feb'26": 455, "Mar'26": 424, "Apr'26": 1133, "May'26": 421, "Total": 2433}, "ROI": {"Feb'26": 3353, "Mar'26": 4081, "Apr'26": 7251, "May'26": 7931, "Total": 22616}}}, {"type": "data", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 9643, "Mar'26": 7277, "Apr'26": 9394, "May'26": 8034, "Total": 34348}, "Top 40 Cities": {"Feb'26": 5430, "Mar'26": 4006, "Apr'26": 4686, "May'26": 1734, "Total": 15856}, "Next 40 Cities": {"Feb'26": 1328, "Mar'26": 1030, "Apr'26": 1198, "May'26": 448, "Total": 4004}, "ROI": {"Feb'26": 2885, "Mar'26": 2241, "Apr'26": 3633, "May'26": 5920, "Total": 14679}}}, {"type": "data", "label": "Total Marketing", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 14785, "Mar'26": 12870, "Apr'26": 19350, "May'26": 16929, "Total": 63934}, "Top 40 Cities": {"Feb'26": 6764, "Mar'26": 5094, "Apr'26": 6849, "May'26": 2578, "Total": 21285}, "Next 40 Cities": {"Feb'26": 1783, "Mar'26": 1454, "Apr'26": 2331, "May'26": 869, "Total": 6437}, "ROI": {"Feb'26": 6238, "Mar'26": 6322, "Apr'26": 10884, "May'26": 13851, "Total": 37295}}}, {"type": "data", "label": "Grand Total", "is_bold": true, "is_grand": true, "cells": {"Total": {"Feb'26": 38827, "Mar'26": 32155, "Apr'26": 38070, "May'26": 31061, "Total": 140113}, "Top 40 Cities": {"Feb'26": 15465, "Mar'26": 11116, "Apr'26": 13047, "May'26": 5198, "Total": 44826}, "Next 40 Cities": {"Feb'26": 4172, "Mar'26": 3258, "Apr'26": 4351, "May'26": 1936, "Total": 13717}, "ROI": {"Feb'26": 19190, "Mar'26": 17781, "Apr'26": 22212, "May'26": 24783, "Total": 83966}}}, {"type": "blank"}, {"type": "section_header", "title": "Trigger"}, {"type": "data", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 7483, "Mar'26": 7374, "Apr'26": 7268, "May'26": 6848, "Total": 28973}, "Top 40 Cities": {"Feb'26": 4019, "Mar'26": 3352, "Apr'26": 3217, "May'26": 1236, "Total": 11824}, "Next 40 Cities": {"Feb'26": 587, "Mar'26": 660, "Apr'26": 804, "May'26": 429, "Total": 2480}, "ROI": {"Feb'26": 2877, "Mar'26": 3362, "Apr'26": 3829, "May'26": 5527, "Total": 15595}}}, {"type": "data", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 3017, "Mar'26": 4009, "Apr'26": 3025, "May'26": 3288, "Total": 13339}, "Top 40 Cities": {"Feb'26": 1181, "Mar'26": 1400, "Apr'26": 1313, "May'26": 628, "Total": 4522}, "Next 40 Cities": {"Feb'26": 304, "Mar'26": 425, "Apr'26": 322, "May'26": 174, "Total": 1225}, "ROI": {"Feb'26": 1532, "Mar'26": 2184, "Apr'26": 1634, "May'26": 2629, "Total": 7979}}}, {"type": "data", "label": "Total Organic", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 10500, "Mar'26": 11383, "Apr'26": 10293, "May'26": 10136, "Total": 42312}, "Top 40 Cities": {"Feb'26": 5200, "Mar'26": 4752, "Apr'26": 4530, "May'26": 1864, "Total": 16346}, "Next 40 Cities": {"Feb'26": 891, "Mar'26": 1085, "Apr'26": 1126, "May'26": 603, "Total": 3705}, "ROI": {"Feb'26": 4409, "Mar'26": 5546, "Apr'26": 5463, "May'26": 8156, "Total": 23574}}}, {"type": "data", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 2373, "Mar'26": 2876, "Apr'26": 6665, "May'26": 7166, "Total": 19080}, "Top 40 Cities": {"Feb'26": 902, "Mar'26": 846, "Apr'26": 1840, "May'26": 727, "Total": 4315}, "Next 40 Cities": {"Feb'26": 228, "Mar'26": 261, "Apr'26": 929, "May'26": 340, "Total": 1758}, "ROI": {"Feb'26": 1243, "Mar'26": 1769, "Apr'26": 4487, "May'26": 6400, "Total": 13899}}}, {"type": "data", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 8886, "Mar'26": 6621, "Apr'26": 7712, "May'26": 7390, "Total": 30609}, "Top 40 Cities": {"Feb'26": 5185, "Mar'26": 3864, "Apr'26": 3886, "May'26": 1412, "Total": 14347}, "Next 40 Cities": {"Feb'26": 1201, "Mar'26": 888, "Apr'26": 922, "May'26": 315, "Total": 3326}, "ROI": {"Feb'26": 2500, "Mar'26": 1869, "Apr'26": 3027, "May'26": 5731, "Total": 13127}}}, {"type": "data", "label": "Total Marketing", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 11259, "Mar'26": 9497, "Apr'26": 14377, "May'26": 14556, "Total": 49689}, "Top 40 Cities": {"Feb'26": 6087, "Mar'26": 4710, "Apr'26": 5726, "May'26": 2139, "Total": 18662}, "Next 40 Cities": {"Feb'26": 1429, "Mar'26": 1149, "Apr'26": 1851, "May'26": 655, "Total": 5084}, "ROI": {"Feb'26": 3743, "Mar'26": 3638, "Apr'26": 7514, "May'26": 12131, "Total": 27026}}}, {"type": "data", "label": "Grand Total", "is_bold": true, "is_grand": true, "cells": {"Total": {"Feb'26": 21759, "Mar'26": 20880, "Apr'26": 24670, "May'26": 24692, "Total": 92001}, "Top 40 Cities": {"Feb'26": 11287, "Mar'26": 9462, "Apr'26": 10256, "May'26": 4003, "Total": 35008}, "Next 40 Cities": {"Feb'26": 2320, "Mar'26": 2234, "Apr'26": 2977, "May'26": 1258, "Total": 8789}, "ROI": {"Feb'26": 8152, "Mar'26": 9184, "Apr'26": 12977, "May'26": 20287, "Total": 50600}}}, {"type": "blank"}, {"type": "section_header", "title": "G2T %"}, {"type": "pct", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 42.4, "Mar'26": 57.4, "Apr'26": 53.4, "May'26": 71.1, "Total": 53.9}, "Top 40 Cities": {"Feb'26": 57.7, "Mar'26": 77.8, "Apr'26": 70.6, "May'26": 69.9, "Total": 67.2}, "Next 40 Cities": {"Feb'26": 33.5, "Mar'26": 57.4, "Apr'26": 53.4, "May'26": 53.9, "Total": 47.6}, "ROI": {"Feb'26": 32.2, "Mar'26": 45.5, "Apr'26": 47.0, "May'26": 74.5, "Total": 48.9}}}, {"type": "pct", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 47.1, "Mar'26": 62.3, "Apr'26": 59.3, "May'26": 73.1, "Total": 59.5}, "Top 40 Cities": {"Feb'26": 67.8, "Mar'26": 81.8, "Apr'26": 79.9, "May'26": 73.8, "Total": 76.0}, "Next 40 Cities": {"Feb'26": 47.9, "Mar'26": 65.0, "Apr'26": 62.5, "May'26": 64.2, "Total": 59.0}, "ROI": {"Feb'26": 38.0, "Mar'26": 53.7, "Apr'26": 51.3, "May'26": 74.8, "Total": 53.9}}}, {"type": "pct", "label": "Total Organic G2T", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 43.7, "Mar'26": 59.0, "Apr'26": 55.0, "May'26": 71.7, "Total": 55.5}, "Top 40 Cities": {"Feb'26": 59.8, "Mar'26": 78.9, "Apr'26": 73.1, "May'26": 71.1, "Total": 69.4}, "Next 40 Cities": {"Feb'26": 37.3, "Mar'26": 60.1, "Apr'26": 55.7, "May'26": 56.5, "Total": 50.9}, "ROI": {"Feb'26": 34.0, "Mar'26": 48.4, "Apr'26": 48.2, "May'26": 74.6, "Total": 50.5}}}, {"type": "pct", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 46.1, "Mar'26": 51.4, "Apr'26": 66.9, "May'26": 80.6, "Total": 64.5}, "Top 40 Cities": {"Feb'26": 67.6, "Mar'26": 77.8, "Apr'26": 85.1, "May'26": 86.1, "Total": 79.5}, "Next 40 Cities": {"Feb'26": 50.1, "Mar'26": 61.6, "Apr'26": 82.0, "May'26": 80.8, "Total": 72.3}, "ROI": {"Feb'26": 37.1, "Mar'26": 43.3, "Apr'26": 61.9, "May'26": 80.7, "Total": 61.5}}}, {"type": "pct", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 92.1, "Mar'26": 91.0, "Apr'26": 82.1, "May'26": 92.0, "Total": 89.1}, "Top 40 Cities": {"Feb'26": 95.5, "Mar'26": 96.5, "Apr'26": 82.9, "May'26": 81.4, "Total": 90.5}, "Next 40 Cities": {"Feb'26": 90.4, "Mar'26": 86.2, "Apr'26": 77.0, "May'26": 70.3, "Total": 83.1}, "ROI": {"Feb'26": 86.7, "Mar'26": 83.4, "Apr'26": 83.3, "May'26": 96.8, "Total": 89.4}}}, {"type": "pct", "label": "Total Marketing G2T", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 76.2, "Mar'26": 73.8, "Apr'26": 74.3, "May'26": 86.0, "Total": 77.7}, "Top 40 Cities": {"Feb'26": 90.0, "Mar'26": 92.5, "Apr'26": 83.6, "May'26": 83.0, "Total": 87.7}, "Next 40 Cities": {"Feb'26": 80.1, "Mar'26": 79.0, "Apr'26": 79.4, "May'26": 75.4, "Total": 79.0}, "ROI": {"Feb'26": 60.0, "Mar'26": 57.5, "Apr'26": 69.0, "May'26": 87.6, "Total": 72.5}}}, {"type": "pct", "label": "Grand Total G2T", "is_bold": true, "is_grand": true, "cells": {"Total": {"Feb'26": 56.0, "Mar'26": 64.9, "Apr'26": 64.8, "May'26": 79.5, "Total": 65.7}, "Top 40 Cities": {"Feb'26": 73.0, "Mar'26": 85.1, "Apr'26": 78.6, "May'26": 77.0, "Total": 78.1}, "Next 40 Cities": {"Feb'26": 55.6, "Mar'26": 68.6, "Apr'26": 68.4, "May'26": 65.0, "Total": 64.1}, "ROI": {"Feb'26": 42.5, "Mar'26": 51.7, "Apr'26": 58.4, "May'26": 81.9, "Total": 60.3}}}, {"type": "blank"}, {"type": "section_header", "title": "Duplicate"}, {"type": "data", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 2998, "Mar'26": 2217, "Apr'26": 3200, "May'26": 1715, "Total": 10130}, "Top 40 Cities": {"Feb'26": 912, "Mar'26": 542, "Apr'26": 942, "May'26": 439, "Total": 2835}, "Next 40 Cities": {"Feb'26": 446, "Mar'26": 295, "Apr'26": 455, "May'26": 262, "Total": 1458}, "ROI": {"Feb'26": 1640, "Mar'26": 1380, "Apr'26": 1803, "May'26": 1014, "Total": 5837}}}, {"type": "data", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 907, "Mar'26": 1041, "Apr'26": 966, "May'26": 642, "Total": 3556}, "Top 40 Cities": {"Feb'26": 225, "Mar'26": 173, "Apr'26": 231, "May'26": 169, "Total": 798}, "Next 40 Cities": {"Feb'26": 114, "Mar'26": 154, "Apr'26": 123, "May'26": 66, "Total": 457}, "ROI": {"Feb'26": 568, "Mar'26": 714, "Apr'26": 612, "May'26": 407, "Total": 2301}}}, {"type": "data", "label": "Total Organic", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 3905, "Mar'26": 3258, "Apr'26": 4166, "May'26": 2357, "Total": 13686}, "Top 40 Cities": {"Feb'26": 1137, "Mar'26": 715, "Apr'26": 1173, "May'26": 608, "Total": 3633}, "Next 40 Cities": {"Feb'26": 560, "Mar'26": 449, "Apr'26": 578, "May'26": 328, "Total": 1915}, "ROI": {"Feb'26": 2208, "Mar'26": 2094, "Apr'26": 2415, "May'26": 1421, "Total": 8138}}}, {"type": "data", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 650, "Mar'26": 523, "Apr'26": 1049, "May'26": 718, "Total": 2940}, "Top 40 Cities": {"Feb'26": 184, "Mar'26": 95, "Apr'26": 177, "May'26": 88, "Total": 544}, "Next 40 Cities": {"Feb'26": 101, "Mar'26": 76, "Apr'26": 112, "May'26": 52, "Total": 341}, "ROI": {"Feb'26": 365, "Mar'26": 352, "Apr'26": 760, "May'26": 578, "Total": 2055}}}, {"type": "data", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 398, "Mar'26": 331, "Apr'26": 653, "May'26": 256, "Total": 1638}, "Top 40 Cities": {"Feb'26": 150, "Mar'26": 77, "Apr'26": 283, "May'26": 133, "Total": 643}, "Next 40 Cities": {"Feb'26": 71, "Mar'26": 86, "Apr'26": 104, "May'26": 51, "Total": 312}, "ROI": {"Feb'26": 177, "Mar'26": 168, "Apr'26": 266, "May'26": 72, "Total": 683}}}, {"type": "data", "label": "Total Marketing", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 1048, "Mar'26": 854, "Apr'26": 1702, "May'26": 974, "Total": 4578}, "Top 40 Cities": {"Feb'26": 334, "Mar'26": 172, "Apr'26": 460, "May'26": 221, "Total": 1187}, "Next 40 Cities": {"Feb'26": 172, "Mar'26": 162, "Apr'26": 216, "May'26": 103, "Total": 653}, "ROI": {"Feb'26": 542, "Mar'26": 520, "Apr'26": 1026, "May'26": 650, "Total": 2738}}}, {"type": "blank"}, {"type": "section_header", "title": "Duplicate %"}, {"type": "pct", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 17.0, "Mar'26": 17.3, "Apr'26": 23.5, "May'26": 17.8, "Total": 18.8}, "Top 40 Cities": {"Feb'26": 13.1, "Mar'26": 12.6, "Apr'26": 20.7, "May'26": 24.8, "Total": 16.1}, "Next 40 Cities": {"Feb'26": 25.4, "Mar'26": 25.7, "Apr'26": 30.2, "May'26": 32.9, "Total": 28.0}, "ROI": {"Feb'26": 18.4, "Mar'26": 18.7, "Apr'26": 22.1, "May'26": 13.7, "Total": 18.3}}}, {"type": "pct", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 14.2, "Mar'26": 16.2, "Apr'26": 18.9, "May'26": 14.3, "Total": 15.8}, "Top 40 Cities": {"Feb'26": 12.9, "Mar'26": 10.1, "Apr'26": 14.1, "May'26": 19.9, "Total": 13.4}, "Next 40 Cities": {"Feb'26": 18.0, "Mar'26": 23.5, "Apr'26": 23.9, "May'26": 24.4, "Total": 22.0}, "ROI": {"Feb'26": 14.1, "Mar'26": 17.5, "Apr'26": 19.2, "May'26": 11.6, "Total": 15.5}}}, {"type": "pct", "label": "Total Organic Dup %", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 16.2, "Mar'26": 16.9, "Apr'26": 22.3, "May'26": 16.7, "Total": 18.0}, "Top 40 Cities": {"Feb'26": 13.1, "Mar'26": 11.9, "Apr'26": 18.9, "May'26": 23.2, "Total": 15.4}, "Next 40 Cities": {"Feb'26": 23.4, "Mar'26": 24.9, "Apr'26": 28.6, "May'26": 30.7, "Total": 26.3}, "ROI": {"Feb'26": 17.0, "Mar'26": 18.3, "Apr'26": 21.3, "May'26": 13.0, "Total": 17.4}}}, {"type": "pct", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 12.6, "Mar'26": 9.4, "Apr'26": 10.5, "May'26": 8.1, "Total": 9.9}, "Top 40 Cities": {"Feb'26": 13.8, "Mar'26": 8.7, "Apr'26": 8.2, "May'26": 10.4, "Total": 10.0}, "Next 40 Cities": {"Feb'26": 22.2, "Mar'26": 17.9, "Apr'26": 9.9, "May'26": 12.4, "Total": 14.0}, "ROI": {"Feb'26": 10.9, "Mar'26": 8.6, "Apr'26": 10.5, "May'26": 7.3, "Total": 9.1}}}, {"type": "pct", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 4.1, "Mar'26": 4.5, "Apr'26": 7.0, "May'26": 3.2, "Total": 4.8}, "Top 40 Cities": {"Feb'26": 2.8, "Mar'26": 1.9, "Apr'26": 6.0, "May'26": 7.7, "Total": 4.1}, "Next 40 Cities": {"Feb'26": 5.3, "Mar'26": 8.3, "Apr'26": 8.7, "May'26": 11.4, "Total": 7.8}, "ROI": {"Feb'26": 6.1, "Mar'26": 7.5, "Apr'26": 7.3, "May'26": 1.2, "Total": 4.7}}}, {"type": "pct", "label": "Total Marketing Dup %", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 7.1, "Mar'26": 6.6, "Apr'26": 8.8, "May'26": 5.8, "Total": 7.2}, "Top 40 Cities": {"Feb'26": 4.9, "Mar'26": 3.4, "Apr'26": 6.7, "May'26": 8.6, "Total": 5.6}, "Next 40 Cities": {"Feb'26": 9.6, "Mar'26": 11.1, "Apr'26": 9.3, "May'26": 11.9, "Total": 10.1}, "ROI": {"Feb'26": 8.7, "Mar'26": 8.2, "Apr'26": 9.4, "May'26": 4.7, "Total": 7.3}}}, {"type": "blank"}, {"type": "section_header", "title": "DNF"}, {"type": "data", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 4383, "Mar'26": 2167, "Apr'26": 1885, "May'26": 394, "Total": 8829}, "Top 40 Cities": {"Feb'26": 1390, "Mar'26": 110, "Apr'26": 140, "May'26": 1, "Total": 1641}, "Next 40 Cities": {"Feb'26": 223, "Mar'26": 51, "Apr'26": 49, "May'26": 3, "Total": 326}, "ROI": {"Feb'26": 2770, "Mar'26": 2006, "Apr'26": 1696, "May'26": 390, "Total": 6862}}}, {"type": "data", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 1340, "Mar'26": 900, "Apr'26": 686, "May'26": 206, "Total": 3132}, "Top 40 Cities": {"Feb'26": 157, "Mar'26": 33, "Apr'26": 29, "May'26": 0, "Total": 219}, "Next 40 Cities": {"Feb'26": 46, "Mar'26": 13, "Apr'26": 14, "May'26": 1, "Total": 74}, "ROI": {"Feb'26": 1137, "Mar'26": 854, "Apr'26": 643, "May'26": 205, "Total": 2839}}}, {"type": "data", "label": "Total Organic", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 5723, "Mar'26": 3067, "Apr'26": 2571, "May'26": 600, "Total": 11961}, "Top 40 Cities": {"Feb'26": 1547, "Mar'26": 143, "Apr'26": 169, "May'26": 1, "Total": 1860}, "Next 40 Cities": {"Feb'26": 269, "Mar'26": 64, "Apr'26": 63, "May'26": 4, "Total": 400}, "ROI": {"Feb'26": 3907, "Mar'26": 2860, "Apr'26": 2339, "May'26": 595, "Total": 9701}}}, {"type": "data", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 1525, "Mar'26": 1843, "Apr'26": 1695, "May'26": 714, "Total": 5777}, "Top 40 Cities": {"Feb'26": 127, "Mar'26": 81, "Apr'26": 48, "May'26": 0, "Total": 256}, "Next 40 Cities": {"Feb'26": 29, "Mar'26": 53, "Apr'26": 26, "May'26": 0, "Total": 108}, "ROI": {"Feb'26": 1369, "Mar'26": 1709, "Apr'26": 1621, "May'26": 714, "Total": 5413}}}, {"type": "data", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 57, "Mar'26": 78, "Apr'26": 5, "May'26": 8, "Total": 148}, "Top 40 Cities": {"Feb'26": 0, "Mar'26": 9, "Apr'26": 0, "May'26": 0, "Total": 9}, "Next 40 Cities": {"Feb'26": 7, "Mar'26": 7, "Apr'26": 3, "May'26": 0, "Total": 17}, "ROI": {"Feb'26": 50, "Mar'26": 62, "Apr'26": 2, "May'26": 8, "Total": 122}}}, {"type": "data", "label": "Total Marketing", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 1582, "Mar'26": 1921, "Apr'26": 1700, "May'26": 722, "Total": 5925}, "Top 40 Cities": {"Feb'26": 127, "Mar'26": 90, "Apr'26": 48, "May'26": 0, "Total": 265}, "Next 40 Cities": {"Feb'26": 36, "Mar'26": 60, "Apr'26": 29, "May'26": 0, "Total": 125}, "ROI": {"Feb'26": 1419, "Mar'26": 1771, "Apr'26": 1623, "May'26": 722, "Total": 5535}}}, {"type": "blank"}, {"type": "section_header", "title": "DNF %"}, {"type": "pct", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 58.6, "Mar'26": 29.4, "Apr'26": 25.9, "May'26": 5.8, "Total": 30.5}, "Top 40 Cities": {"Feb'26": 34.6, "Mar'26": 3.3, "Apr'26": 4.4, "May'26": 0.1, "Total": 13.9}, "Next 40 Cities": {"Feb'26": 38.0, "Mar'26": 7.7, "Apr'26": 6.1, "May'26": 0.7, "Total": 13.1}, "ROI": {"Feb'26": 96.3, "Mar'26": 59.7, "Apr'26": 44.3, "May'26": 7.1, "Total": 44.0}}}, {"type": "pct", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 44.4, "Mar'26": 22.4, "Apr'26": 22.7, "May'26": 6.3, "Total": 23.5}, "Top 40 Cities": {"Feb'26": 13.3, "Mar'26": 2.4, "Apr'26": 2.2, "May'26": 0.0, "Total": 4.8}, "Next 40 Cities": {"Feb'26": 15.1, "Mar'26": 3.1, "Apr'26": 4.3, "May'26": 0.6, "Total": 6.0}, "ROI": {"Feb'26": 74.2, "Mar'26": 39.1, "Apr'26": 39.4, "May'26": 7.8, "Total": 35.6}}}, {"type": "pct", "label": "Total Organic DNF %", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 54.5, "Mar'26": 26.9, "Apr'26": 25.0, "May'26": 5.9, "Total": 28.3}, "Top 40 Cities": {"Feb'26": 29.8, "Mar'26": 3.0, "Apr'26": 3.7, "May'26": 0.1, "Total": 11.4}, "Next 40 Cities": {"Feb'26": 30.2, "Mar'26": 5.9, "Apr'26": 5.6, "May'26": 0.7, "Total": 10.8}, "ROI": {"Feb'26": 88.6, "Mar'26": 51.6, "Apr'26": 42.8, "May'26": 7.3, "Total": 41.2}}}, {"type": "pct", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 64.3, "Mar'26": 64.1, "Apr'26": 25.4, "May'26": 10.0, "Total": 30.3}, "Top 40 Cities": {"Feb'26": 14.1, "Mar'26": 9.6, "Apr'26": 2.6, "May'26": 0.0, "Total": 5.9}, "Next 40 Cities": {"Feb'26": 12.7, "Mar'26": 20.3, "Apr'26": 2.8, "May'26": 0.0, "Total": 6.1}, "ROI": {"Feb'26": 110.1, "Mar'26": 96.6, "Apr'26": 36.1, "May'26": 11.2, "Total": 38.9}}}, {"type": "pct", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 0.6, "Mar'26": 1.2, "Apr'26": 0.1, "May'26": 0.1, "Total": 0.5}, "Top 40 Cities": {"Feb'26": 0.0, "Mar'26": 0.2, "Apr'26": 0.0, "May'26": 0.0, "Total": 0.1}, "Next 40 Cities": {"Feb'26": 0.6, "Mar'26": 0.8, "Apr'26": 0.3, "May'26": 0.0, "Total": 0.5}, "ROI": {"Feb'26": 2.0, "Mar'26": 3.3, "Apr'26": 0.1, "May'26": 0.1, "Total": 0.9}}}, {"type": "pct", "label": "Total Marketing DNF %", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 14.1, "Mar'26": 20.2, "Apr'26": 11.8, "May'26": 5.0, "Total": 11.9}, "Top 40 Cities": {"Feb'26": 2.1, "Mar'26": 1.9, "Apr'26": 0.8, "May'26": 0.0, "Total": 1.4}, "Next 40 Cities": {"Feb'26": 2.5, "Mar'26": 5.2, "Apr'26": 1.6, "May'26": 0.0, "Total": 2.5}, "ROI": {"Feb'26": 37.9, "Mar'26": 48.7, "Apr'26": 21.6, "May'26": 6.0, "Total": 20.5}}}, {"type": "blank"}, {"type": "section_header", "title": "CLPL Retails"}, {"type": "data", "label": "CLPL Retails", "is_bold": true, "is_grand": true, "cells": {"Total": {"Feb'26": 554, "Mar'26": 389, "Apr'26": 190, "May'26": 132, "Total": 1265}, "Top 40 Cities": {"Feb'26": 302, "Mar'26": 204, "Apr'26": 89, "May'26": 58, "Total": 653}, "Next 40 Cities": {"Feb'26": 57, "Mar'26": 43, "Apr'26": 19, "May'26": 15, "Total": 134}, "ROI": {"Feb'26": 195, "Mar'26": 142, "Apr'26": 82, "May'26": 59, "Total": 478}}}, {"type": "data", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 233, "Mar'26": 163, "Apr'26": 73, "May'26": 52, "Total": 521}, "Top 40 Cities": {"Feb'26": 129, "Mar'26": 82, "Apr'26": 37, "May'26": 27, "Total": 275}, "Next 40 Cities": {"Feb'26": 16, "Mar'26": 14, "Apr'26": 3, "May'26": 4, "Total": 37}, "ROI": {"Feb'26": 88, "Mar'26": 67, "Apr'26": 33, "May'26": 21, "Total": 209}}}, {"type": "data", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 139, "Mar'26": 87, "Apr'26": 20, "May'26": 25, "Total": 271}, "Top 40 Cities": {"Feb'26": 64, "Mar'26": 40, "Apr'26": 14, "May'26": 11, "Total": 129}, "Next 40 Cities": {"Feb'26": 15, "Mar'26": 9, "Apr'26": 2, "May'26": 3, "Total": 29}, "ROI": {"Feb'26": 60, "Mar'26": 38, "Apr'26": 4, "May'26": 11, "Total": 113}}}, {"type": "data", "label": "Total Organic", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 372, "Mar'26": 250, "Apr'26": 93, "May'26": 77, "Total": 792}, "Top 40 Cities": {"Feb'26": 193, "Mar'26": 122, "Apr'26": 51, "May'26": 38, "Total": 404}, "Next 40 Cities": {"Feb'26": 31, "Mar'26": 23, "Apr'26": 5, "May'26": 7, "Total": 66}, "ROI": {"Feb'26": 148, "Mar'26": 105, "Apr'26": 37, "May'26": 32, "Total": 322}}}, {"type": "data", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 0, "Mar'26": 0, "Apr'26": 41, "May'26": 23, "Total": 64}, "Top 40 Cities": {"Feb'26": 0, "Mar'26": 0, "Apr'26": 10, "May'26": 5, "Total": 15}, "Next 40 Cities": {"Feb'26": 0, "Mar'26": 0, "Apr'26": 5, "May'26": 3, "Total": 8}, "ROI": {"Feb'26": 0, "Mar'26": 0, "Apr'26": 26, "May'26": 15, "Total": 41}}}, {"type": "data", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 182, "Mar'26": 139, "Apr'26": 56, "May'26": 32, "Total": 409}, "Top 40 Cities": {"Feb'26": 109, "Mar'26": 82, "Apr'26": 28, "May'26": 15, "Total": 234}, "Next 40 Cities": {"Feb'26": 26, "Mar'26": 20, "Apr'26": 9, "May'26": 5, "Total": 60}, "ROI": {"Feb'26": 47, "Mar'26": 37, "Apr'26": 19, "May'26": 12, "Total": 115}}}, {"type": "data", "label": "Total Marketing", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 182, "Mar'26": 139, "Apr'26": 97, "May'26": 55, "Total": 473}, "Top 40 Cities": {"Feb'26": 109, "Mar'26": 82, "Apr'26": 38, "May'26": 20, "Total": 249}, "Next 40 Cities": {"Feb'26": 26, "Mar'26": 20, "Apr'26": 14, "May'26": 8, "Total": 68}, "ROI": {"Feb'26": 47, "Mar'26": 37, "Apr'26": 45, "May'26": 27, "Total": 156}}}, {"type": "blank"}, {"type": "section_header", "title": "CR %"}, {"type": "pct", "label": "Organic", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 3.11, "Mar'26": 2.21, "Apr'26": 1.0, "May'26": 0.76, "Total": 1.8}, "Top 40 Cities": {"Feb'26": 3.21, "Mar'26": 2.45, "Apr'26": 1.15, "May'26": 2.18, "Total": 2.33}, "Next 40 Cities": {"Feb'26": 2.73, "Mar'26": 2.12, "Apr'26": 0.37, "May'26": 0.93, "Total": 1.49}, "ROI": {"Feb'26": 3.06, "Mar'26": 1.99, "Apr'26": 0.86, "May'26": 0.38, "Total": 1.34}}}, {"type": "pct", "label": "Non-MS", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 4.61, "Mar'26": 2.17, "Apr'26": 0.66, "May'26": 0.76, "Total": 2.03}, "Top 40 Cities": {"Feb'26": 5.42, "Mar'26": 2.86, "Apr'26": 1.07, "May'26": 1.75, "Total": 2.85}, "Next 40 Cities": {"Feb'26": 4.93, "Mar'26": 2.12, "Apr'26": 0.62, "May'26": 1.72, "Total": 2.37}, "ROI": {"Feb'26": 3.92, "Mar'26": 1.74, "Apr'26": 0.24, "May'26": 0.42, "Total": 1.42}}}, {"type": "pct", "label": "Total Organic CR %", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 3.54, "Mar'26": 2.2, "Apr'26": 0.9, "May'26": 0.76, "Total": 1.87}, "Top 40 Cities": {"Feb'26": 3.71, "Mar'26": 2.57, "Apr'26": 1.13, "May'26": 2.04, "Total": 2.47}, "Next 40 Cities": {"Feb'26": 3.48, "Mar'26": 2.12, "Apr'26": 0.44, "May'26": 1.16, "Total": 1.78}, "ROI": {"Feb'26": 3.36, "Mar'26": 1.89, "Apr'26": 0.68, "May'26": 0.39, "Total": 1.37}}}, {"type": "pct", "label": "Google", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 0.0, "Mar'26": 0.0, "Apr'26": 0.62, "May'26": 0.32, "Total": 0.34}, "Top 40 Cities": {"Feb'26": 0.0, "Mar'26": 0.0, "Apr'26": 0.54, "May'26": 0.69, "Total": 0.35}, "Next 40 Cities": {"Feb'26": 0.0, "Mar'26": 0.0, "Apr'26": 0.54, "May'26": 0.88, "Total": 0.46}, "ROI": {"Feb'26": 0.0, "Mar'26": 0.0, "Apr'26": 0.58, "May'26": 0.23, "Total": 0.29}}}, {"type": "pct", "label": "Facebook", "is_bold": false, "is_grand": false, "cells": {"Total": {"Feb'26": 2.05, "Mar'26": 2.1, "Apr'26": 0.73, "May'26": 0.43, "Total": 1.34}, "Top 40 Cities": {"Feb'26": 2.1, "Mar'26": 2.12, "Apr'26": 0.72, "May'26": 1.06, "Total": 1.63}, "Next 40 Cities": {"Feb'26": 2.16, "Mar'26": 2.25, "Apr'26": 0.98, "May'26": 1.59, "Total": 1.8}, "ROI": {"Feb'26": 1.88, "Mar'26": 1.98, "Apr'26": 0.63, "May'26": 0.21, "Total": 0.88}}}, {"type": "pct", "label": "Total Marketing CR %", "is_bold": true, "is_grand": false, "cells": {"Total": {"Feb'26": 1.62, "Mar'26": 1.46, "Apr'26": 0.67, "May'26": 0.38, "Total": 0.95}, "Top 40 Cities": {"Feb'26": 1.79, "Mar'26": 1.74, "Apr'26": 0.66, "May'26": 0.94, "Total": 1.33}, "Next 40 Cities": {"Feb'26": 1.82, "Mar'26": 1.74, "Apr'26": 0.76, "May'26": 1.22, "Total": 1.34}, "ROI": {"Feb'26": 1.26, "Mar'26": 1.02, "Apr'26": 0.6, "May'26": 0.22, "Total": 0.58}}}, {"type": "pct", "label": "Grand Total CR %", "is_bold": true, "is_grand": true, "cells": {"Total": {"Feb'26": 2.55, "Mar'26": 1.86, "Apr'26": 0.77, "May'26": 0.53, "Total": 1.37}, "Top 40 Cities": {"Feb'26": 2.68, "Mar'26": 2.16, "Apr'26": 0.87, "May'26": 1.45, "Total": 1.87}, "Next 40 Cities": {"Feb'26": 2.46, "Mar'26": 1.92, "Apr'26": 0.64, "May'26": 1.19, "Total": 1.52}, "ROI": {"Feb'26": 2.39, "Mar'26": 1.55, "Apr'26": 0.63, "May'26": 0.29, "Total": 0.94}}}];
+const MONTHS = ["Feb'26","Mar'26","Apr'26","May'26"];
+const FC_LIST = ['Top 40 Cities','Next 40 Cities','ROI'];
+let curFC = 'Total', curMonth = 'All';
+
+function setFC(fc){
+  curFC = fc;
+  document.querySelectorAll('.ftab:not(.mtab)').forEach(function(b){
+    b.classList.toggle('active', b.textContent.trim()===fc||(fc==='Total'&&b.textContent.trim()==='Total'));
+  });
+  render();
+}
+function setMonth(mo){
+  curMonth = mo;
+  document.querySelectorAll('.mtab').forEach(function(b){
+    b.classList.toggle('active', b.getAttribute('onclick').indexOf(mo==='All'?"'All'":mo)!==-1);
+  });
+  render();
+}
+
+function fN(v){ if(v===null||v===undefined)return '—'; if(v===0)return '0'; return v.toLocaleString('en-IN'); }
+function fP(v){ if(v===null||v===undefined)return '—'; return v.toFixed(v>=10?1:2)+'%'; }
+
+function gv(row,fc,mo){
+  if(!row.cells)return 0;
+  var d=row.cells[fc]; if(!d)return 0;
+  return mo==='All'?(d['Total']||0):(d[mo]||0);
+}
+
+function renderKPIs(){
+  var gen=0, trig=0, ret=0;
+  var inGen=false, inTrig=false;
+  ROWS.forEach(function(r){
+    if(r.type==='section_header'){ inGen=(r.title==='Generation'); inTrig=(r.title==='Trigger'); }
+    if(r.label==='CLPL Retails') ret = gv(r,curFC,curMonth)||0;
+    if(r.label==='Grand Total' && r.is_grand && r.type==='data'){
+      var v = gv(r,curFC,curMonth)||0;
+      if(inGen) gen = v;
+      if(inTrig) trig = v;
+    }
+  });
+  var g2t = gen  ? (trig/gen*100).toFixed(1)+'%' : '—';
+  var cr  = trig ? (ret/trig*100).toFixed(2)+'%'  : '—';
+  var period = curMonth==='All' ? "Feb–May '26" : curMonth;
+  var fcl    = curFC==='Total'  ? 'All India'   : curFC;
+  document.getElementById('kpi-row').innerHTML =
+    '<div class="kpi"><div class="lbl">Total Generation</div><div class="val">'+gen.toLocaleString('en-IN')+'</div><div class="note">'+period+' &middot; '+fcl+'</div></div>'+
+    '<div class="kpi"><div class="lbl">Total Trigger</div><div class="val">'+trig.toLocaleString('en-IN')+'</div><div class="note">G2T: '+g2t+'</div></div>'+
+    '<div class="kpi"><div class="lbl">CLPL Retails</div><div class="val">'+ret.toLocaleString('en-IN')+'</div><div class="note">'+period+' &middot; '+fcl+'</div></div>'+
+    '<div class="kpi"><div class="lbl">Conv. Rate (CR)</div><div class="val">'+cr+'</div><div class="note">Retails / Triggers</div></div>';
+}
+
+function render(){
+  renderKPIs();
+  var fc=curFC, isByFC=fc!=='Total', isSingle=curMonth!=='All';
+
+  var thd = '<tr><th class="lth" rowspan="2" style="min-width:210px">Category / Medium</th>';
+  thd += isSingle ? '<th class="dk mf">'+curMonth+'</th>' : '<th class="dk mf" colspan="5">Total (Feb–May 26)</th>';
+  thd += '<th class="sep" rowspan="2"></th>';
+  if(isByFC){
+    thd += isSingle ? '<th class="dk mf">'+fc+'</th>' : '<th class="dk mf" colspan="5">'+fc+' — Value &amp; Contribution</th>';
+  } else {
+    FC_LIST.forEach(function(f,i){ thd += '<th class="dk'+(i===0?' mf':'')+'" colspan="1">'+f+'</th>'; });
+  }
+  thd += '</tr><tr>';
+  if(!isSingle){
+    MONTHS.forEach(function(m,i){ thd += '<th class="dk'+(i===0?' mf':'')+'">'+m+'</th>'; });
+    thd += '<th class="dk">Total</th>';
+  }
+  if(isByFC){
+    if(isSingle){ thd += '<th class="dk mf">Value</th>'; }
+    else { MONTHS.forEach(function(m,i){ thd += '<th class="dk'+(i===0?' mf':'')+'">'+m+'</th>'; }); thd += '<th class="dk">Total</th>'; }
+  } else {
+    FC_LIST.forEach(function(f,i){ thd += '<th class="dk'+(i===0?' mf':'')+'">Total</th>'; });
+  }
+  thd += '</tr>';
+  document.getElementById('thead').innerHTML = thd;
+
+  var html = '';
+  for(var ri=0; ri<ROWS.length; ri++){
+    var row = ROWS[ri];
+    if(row.type==='blank'){ html += '<tr class="blk"><td colspan="20"></td></tr>'; continue; }
+    if(row.type==='section_header'){ html += '<tr class="sh"><td colspan="20">'+row.title+'</td></tr>'; continue; }
+
+    var isGr   = row.is_grand||false;
+    var isBold = row.is_bold||isGr;
+    var isPct  = row.type==='pct';
+    var isClpl = row.label==='CLPL Retails';
+    var trCls  = isClpl?'gr':(isGr?'gt':(isBold?'brow':''));
+    var tdLbl  = 'lc'+(isBold?' b':' ind');
+
+    var tr = '<tr class="'+trCls+'"><td class="'+tdLbl+'">'+row.label+'</td>';
+
+    var totData    = row.cells['Total']||{};
+    var grandTotal = isSingle?(totData[curMonth]||0):(totData['Total']||0);
+
+    if(isSingle){
+      var vv = totData[curMonth];
+      tr += '<td class="mf">'+(isPct?fP(vv):fN(vv||0))+'</td>';
+    } else {
+      MONTHS.forEach(function(m,i){
+        var vv=totData[m];
+        tr += '<td class="'+(i===0?'mf ':'')+'">'+( isPct?fP(vv):fN(vv||0))+'</td>';
+      });
+      tr += '<td style="font-weight:700">'+(isPct?fP(totData['Total']):fN(totData['Total']||0))+'</td>';
+    }
+    tr += '<td class="sep"></td>';
+
+    if(isByFC){
+      var fcData = row.cells[fc]||{};
+      if(isSingle){
+        var fcVal = fcData[curMonth]||0;
+        tr += '<td class="mf">'+(isPct?fP(fcVal):fN(fcVal))+'</td>';
+      } else {
+        var fcGrand = fcData['Total']||0;
+        MONTHS.forEach(function(m,i){
+          var vv=fcData[m]||0;
+          tr += '<td class="'+(i===0?'mf ':'')+'">'+( isPct?fP(vv):fN(vv))+'</td>';
+        });
+        tr += '<td style="font-weight:700">'+(isPct?fP(fcGrand):fN(fcGrand))+'</td>';
+      }
+    } else {
+      FC_LIST.forEach(function(f,i){
+        var fcd = row.cells[f]||{};
+        var fv  = isSingle?(fcd[curMonth]||0):(fcd['Total']||0);
+        tr += '<td class="'+(i===0?'mf ':'')+'">'+( isPct?fP(fv):fN(fv))+'</td>';
+      });
+    }
+    tr += '</tr>'; html += tr;
+  }
+  document.getElementById('tbody').innerHTML = html;
+}
+
+render();
+window.setFC=setFC; window.setMonth=setMonth;
+</script>
+</body>
+</html>
